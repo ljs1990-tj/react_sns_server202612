@@ -115,6 +115,7 @@ router.get("/comment", async (req, res) => {
             FROM TBL_FEED_COMMENT C
             LEFT JOIN TBL_COMMENT_LIKE L ON C.COMMENTID = L.COMMENTID AND C.USERID = '${userId}'
             WHERE FEEDID = ${feedId}
+            ORDER BY C.COMMENTID ASC
         `;
         let result = await connection.execute(query);
         const columnNames = result.metaData.map(column => column.name);
