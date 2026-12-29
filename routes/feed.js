@@ -106,8 +106,8 @@ router.post("/", upload.array("file"), async (req, res) => {
 });
 
 // comment start
-router.get("/comment/:feedId", async (req, res) => {
-    const { feedId, userId } = req.params;
+router.get("/comment", async (req, res) => {
+    const { feedId, userId } = req.query;
     try {
         let query = `
             SELECT 
