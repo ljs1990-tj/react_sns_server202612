@@ -107,9 +107,15 @@ router.post("/", upload.array("file"), async (req, res) => {
 
 // comment start
 router.get("/comment/:feedId", async (req, res) => {
-    const { feedId } = req.params;
+    const { feedId, userId } = req.params;
     try {
-        let query = `SELECT * FROM TBL_FEED_COMMENT WHERE FEEDID = ${feedId}`;
+        let query = `
+            SELECT 
+                C.*, DECODE(L.COMMENTID, NULL, 0, 1) SELECTED
+            FROM TBL_FEED_COMMENT C
+            LEFT JOIN TBL_COMMENT_LIKE L ON C.COMMENTID = L.COMMENTID AND C.USERID = '${userId}'
+            WHERE FEEDID = ${feedId}
+        `;
         let result = await connection.execute(query);
         const columnNames = result.metaData.map(column => column.name);
         // 쿼리 결과를 JSON 형태로 변환
@@ -149,6 +155,40 @@ router.post("/comment", async (req, res) => {
        
         res.json({
             message : "등록되었습니다.",
+            success : true
+        });
+    } catch (error) {
+        console.error('에러 발생!', error);
+        res.status(500).json({
+            message : "서버 에러 발생!",
+            success : false
+        });
+    }
+});
+
+router.post("/comment/like", async (req, res) => {
+    const { commentId, userId, kind } = req.body;
+    try {
+        let query = "";
+        if(kind == "I"){
+            query = `
+                INSERT INTO TBL_COMMENT_LIKE VALUES(${commentId}, '${userId}', SYSDATE)
+            `;
+        } else {
+            query = `
+                DELETE FROM TBL_COMMENT_LIKE WHERE COMMENTID = ${commentId} AND USERID = '${userId}'
+            `;
+        }
+        
+
+        await connection.execute(
+            query,
+            [],
+            { autoCommit : true }
+        );
+       
+        res.json({
+            message : "성공",
             success : true
         });
     } catch (error) {
