@@ -105,6 +105,33 @@ router.post("/", upload.array("file"), async (req, res) => {
     } 
 });
 
+// comment start
+
+router.post("/comment", async (req, res) => {
+    const { feedId, userId, content } = req.body;
+    // console.log(feedId, userId, comment);
+    try {
+
+        await connection.execute(
+            `INSERT INTO TBL_FEED_COMMENT VALUES(FEED_COMMENT_SEQ.NEXTVAL, :feedId, :userId, :content, SYSDATE)`,
+            [feedId, userId, content],
+            { autoCommit : true }
+        );
+       
+        res.json({
+            message : "등록되었습니다.",
+            success : true
+        });
+    } catch (error) {
+        console.error('에러 발생!', error);
+        res.status(500).json({
+            message : "서버 에러 발생!",
+            success : false
+        });
+    }
+});
+
+// comment end
 
 
 router.get("/:userId", async (req, res) => {
